@@ -31,10 +31,9 @@ def generate_curved_path(
     # Calculate distance to determine curve intensity
     distance = ((end_x - start_x) ** 2 + (end_y - start_y) ** 2) ** 0.5
 
-    # Only add curve for distances > 100 pixels
+    # For short swipes, use fewer points but still maintain smooth movement
     if distance <= 100:
-        # For short swipes, return straight line
-        return [(start_x, start_y), (end_x, end_y)]
+        num_points = max(5, int(num_points / 3))  # Use at least 5 points for short swipes
 
     # Calculate midpoint
     mid_x = (start_x + end_x) / 2
@@ -256,7 +255,6 @@ class StealthAdbTools(AdbTools):
             x_end, y_end = path_points[-1]
             await self.device.shell(f"input motionevent UP {x_end} {y_end}")
 
-            await asyncio.sleep(duration_ms / 1000)
             return True
         except Exception:
             return False
